@@ -18,6 +18,8 @@ interface SidebarProps {
   activeFilter: string;
   refreshKey?: number;
   onTagsChanged?: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 interface TagRow {
@@ -38,6 +40,8 @@ export function Sidebar({
   activeFilter,
   refreshKey = 0,
   onTagsChanged,
+  isOpen = false,
+  onClose,
 }: SidebarProps) {
   const [tags, setTags] = useState<TagRow[]>([]);
   const [username, setUsername] = useState<string | null>(null);
@@ -120,20 +124,51 @@ export function Sidebar({
     }
   }
 
+  function selectFilter(nextFilter: string) {
+    onFilterChange(nextFilter);
+    onClose?.();
+  }
+
   return (
-    <aside className="h-screen w-60 bg-white dark:bg-zinc-950 border-r border-slate-200 dark:border-zinc-800 flex flex-col shrink-0 select-none">
-      {/* Logo & Theme */}
-      <div className="h-14 flex items-center justify-between px-4 border-b border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center h-8 w-8 text-primary">
-            <BrainLogo size="md" />
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 md:static h-screen w-64 md:w-60 bg-white dark:bg-zinc-950 border-r border-slate-200 dark:border-zinc-800 flex flex-col shrink-0 select-none transform transition-transform duration-200 ease-out ${
+          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
+      >
+        {/* Logo & Theme */}
+        <div className="h-14 flex items-center justify-between px-4 border-b border-slate-200 dark:border-zinc-800">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center h-8 w-8 text-primary">
+              <BrainLogo size="md" />
+            </div>
+            <span className="font-doto text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              Second<span className="text-primary font-extrabold ml-0.5">Brain</span>
+            </span>
           </div>
-          <span className="font-doto text-base font-bold tracking-tight text-slate-900 dark:text-white">
-            Second<span className="text-primary font-extrabold ml-0.5">Brain</span>
-          </span>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-smooth cursor-pointer"
+                aria-label="Close sidebar"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
-        <ThemeToggle />
-      </div>
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto p-3">
@@ -143,37 +178,37 @@ export function Sidebar({
         <SidebarItem
           text="All Content"
           icon={<TagIcon size="md" />}
-          onClick={() => onFilterChange("all")}
+          onClick={() => selectFilter("all")}
           active={activeFilter === "all"}
         />
         <SidebarItem
           text="Favorites"
           icon={<StarIcon size="md" filled={activeFilter === "favorites"} />}
-          onClick={() => onFilterChange("favorites")}
+          onClick={() => selectFilter("favorites")}
           active={activeFilter === "favorites"}
         />
         <SidebarItem
           text="Videos"
           icon={<YouTubeIcon size="md" />}
-          onClick={() => onFilterChange("youtube")}
+          onClick={() => selectFilter("youtube")}
           active={activeFilter === "youtube"}
         />
         <SidebarItem
           text="Tweets"
           icon={<TwitterIcon size="md" />}
-          onClick={() => onFilterChange("twitter")}
+          onClick={() => selectFilter("twitter")}
           active={activeFilter === "twitter"}
         />
         <SidebarItem
           text="Documents"
           icon={<FileIcon size="md" />}
-          onClick={() => onFilterChange("document")}
+          onClick={() => selectFilter("document")}
           active={activeFilter === "document"}
         />
         <SidebarItem
           text="Links"
           icon={<LinkIcon size="md" />}
-          onClick={() => onFilterChange("link")}
+          onClick={() => selectFilter("link")}
           active={activeFilter === "link"}
         />
 
@@ -196,7 +231,7 @@ export function Sidebar({
                 >
                   <button
                     type="button"
-                    onClick={() => onFilterChange(`tag:${tag._id}`)}
+                    onClick={() => selectFilter(`tag:${tag._id}`)}
                     className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
                     title={`Filter by #${tag.name}`}
                   >
@@ -236,7 +271,7 @@ export function Sidebar({
 
       {/* Footer: shortcut hint + user menu */}
       <div className="p-3 border-t border-slate-200 dark:border-zinc-800">
-        <div className="text-[11px] text-slate-400 dark:text-zinc-500 flex items-center justify-center gap-1.5 py-1 mb-1.5">
+        <div className="hidden md:flex text-[11px] text-slate-400 dark:text-zinc-500 items-center justify-center gap-1.5 py-1 mb-1.5">
           <kbd className="px-1.5 py-0.5 bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded text-[10px] font-mono text-slate-600 dark:text-zinc-300">
             ⌘K
           </kbd>
@@ -302,7 +337,8 @@ export function Sidebar({
           </button>
         </div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
 export default Sidebar;

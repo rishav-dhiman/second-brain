@@ -44,6 +44,7 @@ export function Dashboard() {
   );
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Favorites / Pinned state (persisted in localStorage)
   // Array of content IDs, where index 0 is the most recently favorited (top of pinned stack)
@@ -210,14 +211,28 @@ export function Dashboard() {
         activeFilter={filter}
         refreshKey={tagsVersion}
         onTagsChanged={() => setReloadKey((k) => k + 1)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-black">
+      <main className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-black">
         {/* Header */}
-        <header className="h-14 px-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md shrink-0">
+        <header className="h-14 px-3 sm:px-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2 sm:gap-4 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md shrink-0">
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            className="md:hidden h-9 w-9 shrink-0 flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-smooth cursor-pointer"
+            aria-label="Open sidebar"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
           {/* Search Bar */}
-          <div className="flex-1 max-w-md relative">
+          <div className="flex-1 min-w-0 max-w-md relative">
             <svg
               className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               fill="none"
@@ -233,14 +248,14 @@ export function Dashboard() {
             </svg>
             <input
               type="text"
-              placeholder="Search content (or press ⌘K)..."
+              placeholder="Search content..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-14 bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-smooth"
+              className="w-full h-9 pl-9 pr-3 sm:pr-14 bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-smooth"
             />
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[10px] font-mono text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 transition-smooth cursor-pointer"
+              className="hidden sm:block absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[10px] font-mono text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 transition-smooth cursor-pointer"
               title="Open Command Palette"
             >
               ⌘K
@@ -248,34 +263,34 @@ export function Dashboard() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* View Switcher */}
             <ViewSwitcher currentView={viewMode} onViewChange={setViewMode} />
 
             {/* Share Brain Button */}
             <button
               onClick={() => setIsShareModalOpen(true)}
-              className="h-9 px-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-850 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-smooth cursor-pointer"
+              className="h-9 px-2.5 sm:px-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-850 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-smooth cursor-pointer"
               title="Share your Second Brain"
             >
               <ShareIcon size="md" />
-              <span>Share Brain</span>
+              <span className="hidden sm:inline">Share Brain</span>
             </button>
 
             {/* Add Content Button */}
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-smooth cursor-pointer"
+              className="h-9 px-2.5 sm:px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-smooth cursor-pointer"
               title="Add New Content (⌘N)"
             >
               <PlusIcon size="md" />
-              <span>Add Content</span>
+              <span className="hidden sm:inline">Add Content</span>
             </button>
           </div>
         </header>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
               {[1, 2, 3, 4, 5, 6].map((i) => (
