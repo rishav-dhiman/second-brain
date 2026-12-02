@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ThemeToggle } from "../../components/ui/ThemeToggle";
 import { BrainLogo } from "../../icons/BrainLogo";
 import { FileIcon } from "../../icons/FileIcon";
 import { LinkIcon } from "../../icons/LinkIcon";
@@ -141,6 +142,7 @@ export function Landing() {
             </span>
           </Link>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link
               to="/signin"
               className="h-9 px-3.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center transition-smooth"
