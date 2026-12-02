@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, getErrorMessage, setToken } from "../lib/api";
 import { useToast } from "../hooks/useToast";
 import { BrainLogo } from "../icons/BrainLogo";
@@ -60,9 +60,14 @@ export function Signin() {
       <div className="w-full max-w-sm bg-white dark:bg-zinc-900 p-8 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xl animate-slideUp">
         {/* Logo */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-light/60 dark:bg-primary/20 text-primary mb-3">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-light/60 dark:bg-primary/20 text-primary mb-3 hover:opacity-80 transition-smooth"
+            title="Back to home"
+            aria-label="Back to home"
+          >
             <BrainLogo size="lg" />
-          </div>
+          </Link>
           <h1 className="font-doto text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Welcome back
           </h1>
